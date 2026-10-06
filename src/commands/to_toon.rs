@@ -1,7 +1,7 @@
 use crate::ToonPlugin;
 use nu_plugin::{EngineInterface, EvaluatedCall, SimplePluginCommand};
 use nu_protocol::{Category, Example, LabeledError, PipelineData, Signature, SyntaxShape, Value};
-use toon_format::{encode, types::KeyFoldingMode, Delimiter, EncodeOptions, Indent};
+use toon_format::{encode, Delimiter, EncodeOptions, Indent};
 
 pub struct ToToon;
 
@@ -25,18 +25,6 @@ impl SimplePluginCommand for ToToon {
                 SyntaxShape::Int,
                 "The number of spaces to indent (default is 2)",
                 Some('i'),
-            )
-            .named(
-                "key-folding-mode",
-                SyntaxShape::String,
-                "Keyfolding mode, 'off' or 'safe'. When set to 'Safe', single-key object chains will be folded into dotted-path notation if all safety requirements are met",
-                Some('k'),
-            )
-            .named(
-                "folding-depth",
-                SyntaxShape::Int,
-                "Set maximum depth for key folding",
-                Some('f'),
             )
             .switch("raw", "Don't call internal `to json` command and just pass json as the input", Some('r'))
             .switch("pretty", "Format output with aligned table columns", Some('p'))
@@ -106,30 +94,6 @@ impl SimplePluginCommand for ToToon {
         let raw = call.has_flag("raw")?;
         let pretty = call.has_flag("pretty")?;
         let space_count = call.get_flag::<i64>("indent-spaces")?.unwrap_or(2) as usize;
-        let folding_mode = if let Some(folding) = call.get_flag::<String>("key-folding-mode")? {
-            match folding.to_ascii_lowercase().as_str() {
-                "off" => KeyFoldingMode::Off,
-                "safe" => KeyFoldingMode::Safe,
-                other => {
-                    return Err(
-                        LabeledError::new("Invalid Folding Mode".to_string()).with_label(
-                            format!(
-                                "Folding mode '{}' is not valid. Use one of: 'off' or 'safe'",
-                                other
-                            ),
-                            call.head,
-                        ),
-                    );
-                }
-            }
-        } else {
-            KeyFoldingMode::Off
-        };
-
-        let folding_depth = call
-            .get_flag::<usize>("folding-depth")?
-            .unwrap_or(usize::MAX);
-
         let json_data = if raw {
             input
                 .as_str()
@@ -168,9 +132,7 @@ impl SimplePluginCommand for ToToon {
 
         let toon_encode_options = EncodeOptions::new()
             .with_delimiter(delimiter)
-            .with_indent(Indent::Spaces(space_count))
-            .with_key_folding(folding_mode)
-            .with_flatten_depth(folding_depth);
+            .with_indent(Indent::Spaces(space_count));
 
         let toon = encode(&json_value, &toon_encode_options).map_err(|e| {
             LabeledError::new("Toon Encoding Error".to_string()).with_label(

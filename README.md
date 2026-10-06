@@ -24,8 +24,6 @@ Flags:
   -h, --help: Display the help message for this command
   -d, --delimiter <string>: Delimiter to use: ',', '|', or "\t" (default is ',')
   -i, --indent-spaces <int>: The number of spaces to indent (default is 2)
-  -k, --key-folding-mode <string>: Keyfolding mode, 'off' or 'safe'. When set to 'Safe', single-key object chains will be folded into dotted-path notation if all safety requirements are met
-  -f, --folding-depth <int>: Set maximum depth for key folding
   -r, --raw: Don't call internal to json command and just pass json as the input
   -p, --pretty: Format output with aligned table columns
 
@@ -51,18 +49,15 @@ Examples:
 from toon --help
 Convert toon formatted text to nushell values
 
-'Under the hood' from toon calls the from json command after decoding the toon formatted input into JSON. Parsing the toon format is set to strict. Make sure the toon output has 2 spaces, is delimited by commas, and uses \n as a line separator and not \r\n even on Windows
+'Under the hood' from toon calls the from json command after decoding the toon formatted input into JSON. Parsing the toon format is set to strict. The delimiter is detected from the input. Make sure the toon output has 2 spaces and uses \n as a line separator and not \r\n even on Windows
 
 Usage:
   > from toon {flags}
 
 Flags:
   -h, --help: Display the help message for this command
-  -d, --delimiter <string>: Delimiter to use: ',', '|', or "\t" (default is ',')
-  -e, --expand-paths <string>: Enable path expansion 'off' or 'safe' (defaults to 'off'). When set to 'Safe', dotted keys will be expanded into nested objects if all segments are IdentifierSegments
-  -s, --strict: Enable or disable strict mode (validates array lengths, indentation, etc) (default: true)
+  -s, --strict: Strict mode validates array lengths, indentation, etc. On by default; pass --strict=false to disable
   -i, --indent-spaces <int>: The number of spaces to indent (default is 2)
-  -c, --coerce-types: Enable or disable type coercion (strings like “123” -> numbers) (default: true)
 
 Examples:
   Convert ls output to toon format and round trip back to nushell values
