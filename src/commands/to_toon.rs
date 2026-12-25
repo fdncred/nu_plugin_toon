@@ -26,8 +26,16 @@ impl SimplePluginCommand for ToToon {
                 "The number of spaces to indent (default is 2)",
                 Some('i'),
             )
-            .switch("raw", "Don't call internal `to json` command and just pass json as the input", Some('r'))
-            .switch("pretty", "Format output with aligned table columns", Some('p'))
+            .switch(
+                "raw",
+                "Don't call internal `to json` command and just pass json as the input",
+                Some('r'),
+            )
+            .switch(
+                "pretty",
+                "Format output with aligned table columns",
+                Some('p'),
+            )
             .category(Category::Experimental)
     }
 

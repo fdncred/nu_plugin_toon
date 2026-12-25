@@ -1,6 +1,6 @@
 [package]
 name = "nu_plugin_toon"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["Darren Schroeder <343840+fdncred@users.noreply.github.com>"]
 edition = "2021"
 description = "a nushell plugin called toon"
@@ -13,14 +13,18 @@ license = "MIT"
 # for local development, you can use a path dependency
 # nu-plugin = { path = "../nushell/crates/nu-plugin" }
 # nu-protocol = { path = "../nushell/crates/nu-protocol", features = ["plugin"] }
-nu-plugin = "0.117.0"
-nu-protocol = { version = "0.117.0", features = ["plugin"] }
-serde_json = "1.0.154"
+nu-plugin = "0.118.0"
+nu-protocol = { version = "0.118.0", features = ["plugin"] }
+serde_json = "1.0.157"
 toon-format = { version = "0.7.0", default-features = false }
 
 [dev-dependencies]
 # nu-plugin-test-support = { path = "../nushell/crates/nu-plugin-test-support" }
-nu-plugin-test-support = { version = "0.117.0" }
+nu-plugin-test-support = { version = "0.118.0" }
 # test-support drops nu-plugin-engine's `local-socket` feature, breaking cargo
 # test with E0004; re-enable it here (test-only, production unchanged).
-nu-plugin-engine = { version = "0.117.0", features = ["local-socket"] }
+nu-plugin-engine = { version = "0.118.0", features = ["local-socket"] }
+
+[lints.clippy]
+# ShellError is large by design and is part of the plugin API; nushell allows this lint too.
+result_large_err = "allow"
